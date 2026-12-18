@@ -219,7 +219,7 @@ class Level1 extends Level {
     this.goal = GOALX(c.goal[DIFFN()]); this.stage = 'A'; this.stageSpikes = 0; this.timeLeft = c.seconds * 1000 * TIMING.level; this.N.p.tauM = c.tauM; this.N.p.bgAmp = 0;
     /* one proximal synapse per button, each on its own basal dendrite close to the soma (own depression) */
     const comps = proximalSites(NB, c.siteDistance || 60);
-    this.sites = comps.map((cp, b) => Object.assign(SITE_TXT(b), { comp: cp, sub: Math.round(compMidD(MORPH, cp)) + ' \u00b5M' }));
+    this.sites = comps.map((cp, b) => Object.assign(SITE_TXT(b), { comp: cp, sub: Math.round(compMidD(MORPH, cp)) + ' ' + UM }));
     this.N.setSynapses(comps.map(cp => Object.assign({ comp: cp, delay: delayOf(cp) }, SYN_PRESETS.l1)));
     this.demoT = 0; this.demoLeft = 0; this.nextDemo = 0; this.tauAnn = null;
   }
@@ -345,7 +345,7 @@ class Level3 extends Level {
   }
   place() {
     const syn = l3Setup(this.layout, this.pos);
-    this.sites = syn.map((s, b) => Object.assign(SITE_TXT(b), { comp: s.comp, sub: Math.round(compMidD(MORPH, s.comp)) + ' \u00b5M' }));
+    this.sites = syn.map((s, b) => Object.assign(SITE_TXT(b), { comp: s.comp, sub: Math.round(compMidD(MORPH, s.comp)) + ' ' + UM }));
     const N = this.N, t = N.t, V = N.V; N.setSynapses(syn); N.t = t; N.V = V; this.fx = new NeuronFX(MORPH, this.sites);   /* keep the clock: the traces continue */
   }
   /* move the synapses to another dendrite, with a new button order */

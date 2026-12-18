@@ -780,6 +780,7 @@ const GSRC = {
   '"': '1012 3032', '=': '0242 0444', '*': '1135 3115 0343', '<': '410345', '>': '014305', '_': '0646', '\u00b7': '2223',
   '#': '1016 3036 0242 0444', '&': '46131120313205163644', '\u00b0': '1020211110',
   '\u039c': '0208 0516364542',              /* micro / mu */
+  '\ue06d': '0206 03122326 23324346',        /* lowercase m (for \u00b5m), has no case mapping */
   '\u03a4': '0242 222536',                  /* tau */
   '\u0398': '103041453616050110 0343',      /* theta */
   '\u0394': '06204606',                     /* delta */
@@ -803,6 +804,7 @@ function txtPath(str, size) {
   }
   r = { P, w: str.length ? (str.length * 6 - 2) * u : 0 }; _tp.set(key, r); return r;
 }
+const UM = '\u00b5\ue06d';   /* micrometre unit: upper() keeps the small m */
 const upper = (s) => String(s).toUpperCase();
 function txtW(str, size) { str = String(str); return str.length ? (str.length * 6 - 2) * size / 6 : 0; }
 
@@ -1862,7 +1864,7 @@ function drawMorphStatic(m, opts) {
     /* scale bar */
     const sx = NV.rect.x + 96, sy0 = ny(-300), sy1 = ny(-200);
     seg(sx, sy0, sx, sy1, C.phos, 1.4, 0.8); seg(sx - 4, sy0, sx + 4, sy0, C.phos, 1.4, 0.8); seg(sx - 4, sy1, sx + 4, sy1, C.phos, 1.4, 0.8);
-    txt('100 \u00b5M', sx + 10, (sy0 + sy1) / 2 - 5, 11, C.phos, 0.8);
+    txt('100 ' + UM, sx + 10, (sy0 + sy1) / 2 - 5, 11, C.phos, 0.8);
   }
 }
 /* anatomical labels with leader lines (static) */
@@ -2308,7 +2310,7 @@ class Level1 extends Level {
     this.goal = GOALX(c.goal[DIFFN()]); this.stage = 'A'; this.stageSpikes = 0; this.timeLeft = c.seconds * 1000 * TIMING.level; this.N.p.tauM = c.tauM; this.N.p.bgAmp = 0;
     /* one proximal synapse per button, each on its own basal dendrite close to the soma (own depression) */
     const comps = proximalSites(NB, c.siteDistance || 60);
-    this.sites = comps.map((cp, b) => Object.assign(SITE_TXT(b), { comp: cp, sub: Math.round(compMidD(MORPH, cp)) + ' \u00b5M' }));
+    this.sites = comps.map((cp, b) => Object.assign(SITE_TXT(b), { comp: cp, sub: Math.round(compMidD(MORPH, cp)) + ' ' + UM }));
     this.N.setSynapses(comps.map(cp => Object.assign({ comp: cp, delay: delayOf(cp) }, SYN_PRESETS.l1)));
     this.demoT = 0; this.demoLeft = 0; this.nextDemo = 0; this.tauAnn = null;
   }
@@ -2434,7 +2436,7 @@ class Level3 extends Level {
   }
   place() {
     const syn = l3Setup(this.layout, this.pos);
-    this.sites = syn.map((s, b) => Object.assign(SITE_TXT(b), { comp: s.comp, sub: Math.round(compMidD(MORPH, s.comp)) + ' \u00b5M' }));
+    this.sites = syn.map((s, b) => Object.assign(SITE_TXT(b), { comp: s.comp, sub: Math.round(compMidD(MORPH, s.comp)) + ' ' + UM }));
     const N = this.N, t = N.t, V = N.V; N.setSynapses(syn); N.t = t; N.V = V; this.fx = new NeuronFX(MORPH, this.sites);   /* keep the clock: the traces continue */
   }
   /* move the synapses to another dendrite, with a new button order */

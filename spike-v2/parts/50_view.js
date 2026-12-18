@@ -73,7 +73,7 @@ function drawMorphStatic(m, opts) {
     /* scale bar */
     const sx = NV.rect.x + 96, sy0 = ny(-300), sy1 = ny(-200);
     seg(sx, sy0, sx, sy1, C.phos, 1.4, 0.8); seg(sx - 4, sy0, sx + 4, sy0, C.phos, 1.4, 0.8); seg(sx - 4, sy1, sx + 4, sy1, C.phos, 1.4, 0.8);
-    txt('100 \u00b5M', sx + 10, (sy0 + sy1) / 2 - 5, 11, C.phos, 0.8);
+    txt('100 ' + UM, sx + 10, (sy0 + sy1) / 2 - 5, 11, C.phos, 0.8);
   }
 }
 /* anatomical labels with leader lines (static) */

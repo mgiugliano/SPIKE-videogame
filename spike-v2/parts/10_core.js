@@ -187,6 +187,7 @@ const GSRC = {
   '"': '1012 3032', '=': '0242 0444', '*': '1135 3115 0343', '<': '410345', '>': '014305', '_': '0646', '\u00b7': '2223',
   '#': '1016 3036 0242 0444', '&': '46131120313205163644', '\u00b0': '1020211110',
   '\u039c': '0208 0516364542',              /* micro / mu */
+  '\ue06d': '0206 03122326 23324346',        /* lowercase m (for \u00b5m), has no case mapping */
   '\u03a4': '0242 222536',                  /* tau */
   '\u0398': '103041453616050110 0343',      /* theta */
   '\u0394': '06204606',                     /* delta */
@@ -210,6 +211,7 @@ function txtPath(str, size) {
   }
   r = { P, w: str.length ? (str.length * 6 - 2) * u : 0 }; _tp.set(key, r); return r;
 }
+const UM = '\u00b5\ue06d';   /* micrometre unit: upper() keeps the small m */
 const upper = (s) => String(s).toUpperCase();
 function txtW(str, size) { str = String(str); return str.length ? (str.length * 6 - 2) * size / 6 : 0; }
 
