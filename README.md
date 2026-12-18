@@ -66,6 +66,9 @@ run the built-in self tests.
 - `figures/`: the five figures of the guide, simulated with the game's own model.
 - `installation/`: renders of the planned festival stand (roll-up banner, screen and
   button console).
+- `rollup/`: print file for the 80 × 200 cm roll-up banner (`SPIKE_rollup_80x200.pdf`,
+  vector text, neuron artwork at 200 ppi) and a small preview showing the logo area at
+  the bottom, which is left blank in print.
 
 ## Hardware
 
