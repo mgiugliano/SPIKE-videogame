@@ -147,12 +147,14 @@ GAME.S.menu = {
       txtC(it.label, 640, y, i === 0 ? 24 : 22, col, on ? 1 : 0.85);
     });
     txtC(T('menu_hint'), 640, 640, 16, C.grey, 1);
+    if (NB >= 3) txtC(T('menu_music', soundName()), 640, 672, 16, CFG.music ? C.cyan : C.grey, 1);
   },
   press(btn) {
     if (this.t < 300) return;
     const n = this.items.length;
     if (btn === 'S1') { this.sel = (this.sel + n - 1) % n; AUD.sfx('move'); }
     else if (btn === 'S2') { this.sel = (this.sel + 1) % n; AUD.sfx('move'); }
+    else if (NB >= 3 && (btn === 'S3' || btn === 'S4')) { cycleSound(btn === 'S4' ? 1 : -1); AUD.sfx('select'); }
     else if (btn === 'START' || (NB < 3 && btn === BTN[NB - 1])) { GAME.chosenPlan = this.items[this.sel].plan; AUD.sfx('ok'); GAME.setState('howto'); }
   },
 };
@@ -326,6 +328,13 @@ const Continue = {
     fillBlack(0, 0, W, H, 0.85); txtC(T('continue') + ' ' + Math.ceil(this.t / 1000), 640, 270, 64, C.amber, 1); txtC(T('pressstart'), 640, 400, 26, blink(300) ? C.white : C.cyan, 1);
   } }; },
 };
+/* ---------------- soundtrack choice: OFF / CLASSIC / EPIC / AMBIENT (level menu and settings) ---------------- */
+function soundName() { return T('snd_' + (CFG.music ? CFG.sound : 'off')); }
+function cycleSound(d) {
+  const opts = ['off'].concat(SOUNDTRACKS), cur = CFG.music ? CFG.sound : 'off', nx = opts[(opts.indexOf(cur) + d + opts.length) % opts.length];
+  if (nx === 'off') CFG.music = false; else { CFG.music = true; CFG.sound = nx; }
+  AUD.applySettings(); saveCfg(); AUD.refreshRole();
+}
 /* ---------------- OVERLAY: SETTINGS (hidden: hold START+S4 for 3 s, or F1) ---------------- */
 const Settings = {
   open() {
@@ -337,7 +346,7 @@ const Settings = {
       { label: () => L('lang'), val: () => CFG.lang === 'it' ? 'ITALIANO' : 'ENGLISH', chg: () => { CFG.lang = CFG.lang === 'it' ? 'en' : 'it'; saveCfg(); } },
       { label: () => L('diff'), val: () => [T('easy'), T('normal'), T('hard')][CFG.diff], chg: (d) => { CFG.diff = clamp(CFG.diff + d, 0, 2); saveCfg(); } },
       { label: () => L('vol'), val: () => Math.round(CFG.vol * 100) + '%', chg: (d) => { CFG.vol = clamp(Math.round((CFG.vol + d * 0.1) * 10) / 10, 0, 1); AUD.applySettings(); saveCfg(); } },
-      { label: () => L('music'), val: () => CFG.music ? 'ON' : 'OFF', chg: () => { CFG.music = !CFG.music; AUD.applySettings(); saveCfg(); } },
+      { label: () => L('music'), val: () => soundName(), chg: (d) => cycleSound(d || 1) },
       { label: () => L('crt'), val: () => CFG.crt ? 'ON' : 'OFF', chg: () => { CFG.crt = !CFG.crt; saveCfg(); } },
       { label: () => L('glow'), val: () => ['OFF', 'LINES', 'BLUR'][CFG.glow], chg: (d) => { CFG.glow = clamp(CFG.glow + d, 0, 2); saveCfg(); } },
       { label: () => L('sec'), val: () => CFG.sec === 'r' ? 'R (RESOURCE)' : 'S (CURRENT)', chg: () => { CFG.sec = CFG.sec === 'r' ? 's' : 'r'; saveCfg(); } },

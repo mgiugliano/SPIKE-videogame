@@ -152,8 +152,8 @@ function SPIKE_TEST() {
     if (bad.size) warn('FONT: characters used in CONFIG.strings that the stroke font lacks (drawn as ?)', Array.from(bad).join(' ')); else check('FONT: every character used in CONFIG.strings has a glyph', true, 'ok');
     let grid = true; for (const k in GL) for (const st of GL[k]) for (const p of st) if (p[0] > 4 || p[1] > 8) grid = false; check('FONT: glyphs fit the 4x6 grid (+descender)', grid, Object.keys(GL).length + ' glyphs');
     const src = Array.from(document.scripts).map(x => x.textContent).slice(1).join('\n'), used = new Set(); let mm; const re = /\bT\('([A-Za-z0-9_]+)'/g; while ((mm = re.exec(src))) used.add(mm[1]);
-    const dyn = ['a_tuft', 'a_trunk', 'a_obl', 'a_basal', 'a_ais', 'a_axon', 'strip_r', 'strip_s', 'inter0', 'inter1', 'inter2', 'inter3', 'l1name', 'l2name', 'l3name', 'bossname', 'set_lang', 'set_diff', 'set_vol', 'set_music', 'set_crt', 'set_glow', 'set_sec', 'set_debug', 'set_key', 'set_serial', 'set_reset', 'set_exit'].concat(Object.keys(TUNES).map(id => 'trk_' + id));
-    const miss = Array.from(used).filter(k => k !== 'inter' && k !== 'set_' && k !== 'trk_').concat(dyn).filter(k => !(k in STR.en)); check('STR: every T(key) used in the code exists in CONFIG.strings', miss.length === 0, miss.join(',') || used.size + ' keys used');
+    const dyn = ['a_tuft', 'a_trunk', 'a_obl', 'a_basal', 'a_ais', 'a_axon', 'strip_r', 'strip_s', 'inter0', 'inter1', 'inter2', 'inter3', 'l1name', 'l2name', 'l3name', 'bossname', 'set_lang', 'set_diff', 'set_vol', 'set_music', 'set_crt', 'set_glow', 'set_sec', 'set_debug', 'set_key', 'set_serial', 'set_reset', 'set_exit', 'snd_off', 'snd_classic', 'snd_epic', 'snd_ambient'].concat(Object.keys(TUNES).map(id => 'trk_' + id));
+    const miss = Array.from(used).filter(k => k !== 'inter' && k !== 'set_' && k !== 'trk_' && k !== 'snd_').concat(dyn).filter(k => !(k in STR.en)); check('STR: every T(key) used in the code exists in CONFIG.strings', miss.length === 0, miss.join(',') || used.size + ' keys used');
     const unused = ki.filter(k => !used.has(k) && !dyn.includes(k) && !/^(set_|inter|trk_|a_)/.test(k)); if (unused.length) warn('STR: strings never referenced by the code (harmless)', unused.join(',')); }
   /* 8b. CONFIG */
   { check('CONFIG: the shipped CONFIG validates with no problems', CONFIG_PROBLEMS.length === 0, CONFIG_PROBLEMS.join(' | ') || 'ok');
@@ -173,8 +173,8 @@ function SPIKE_TEST() {
     check('CONFIG: 5th/6th example buttons are valid', mk(c => { c.buttons = c.buttons.concat(EXTRA_BUTTONS); c.serial.inputChars = { press: 'ZXCVNM' + 'B', release: 'zxcvnm' + 'b' }; }).probs.length === 0, 'ok'); }
   /* 8c. music library */
   { const bad = [], info = [];
-    for (const k in RC.music.tracks) { const id = RC.music.tracks[k]; if (id !== 'none' && !TUNES[id]) bad.push(k + '=' + id); }
-    check('MUSIC: every configured track id exists in the library', bad.length === 0, bad.join(',') || Object.keys(RC.music.tracks).map(k => RC.music.tracks[k]).join(' '));
+    for (const set of ['tracks', 'tracksEpic', 'tracksAmbient']) for (const k in RC.music[set]) { const id = RC.music[set][k]; if (id !== 'none' && !TUNES[id]) bad.push(set + '.' + k + '=' + id); }
+    check('MUSIC: every configured track id (all 3 soundtracks) exists in the library', bad.length === 0, bad.join(',') || 'soundtrack ' + RC.music.soundtrack);
     const errs = [];
     for (const id of Object.keys(TUNES)) {
       try { delete AUD.built[id]; const b = AUD.build(id); let lead = 0, mn = 999, mx = 0; b.ev.forEach(e => e.forEach(x => { if (x.v === 'lead') { lead++; mn = Math.min(mn, x.m); mx = Math.max(mx, x.m); } }));

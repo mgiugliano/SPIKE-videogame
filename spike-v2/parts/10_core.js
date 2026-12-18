@@ -34,7 +34,10 @@ const CONFIG_DEFAULTS = {
     finale: { enabled: true, delays: [0, 150, 300], maxAttempts: 25, lambda: 0.14, streak: 3, window: 5000, background: [0.5, 0.6, 0.4], scrambled: false, marginFire: 1.3, marginSilent: 0.9, rehearse: true },
   },
   serial: { enabled: true, baudRate: 115200, autoReconnect: true, lights: true, inputChars: { press: 'ZXCVB', release: 'zxcvb' } },
-  music: { enabled: true, volume: 0.6, tracks: { attract: 'korobeiniki', level1: 'original1', level2: 'mountainking', level3: 'original2', boss: 'toccata', finale: 'cancan', gameover: 'original3' } },
+  music: { enabled: true, volume: 0.6, soundtrack: 'epic',
+    tracks: { attract: 'korobeiniki', level1: 'original1', level2: 'mountainking', level3: 'original2', boss: 'toccata', finale: 'cancan', gameover: 'original3' },
+    tracksEpic: { attract: 'ep_title', level1: 'ep_pulse', level2: 'ep_climb', level3: 'ep_circuit', boss: 'ep_boss', finale: 'ep_finale', gameover: 'ep_end' },
+    tracksAmbient: { attract: 'am_drift', level1: 'am_glow', level2: 'am_deep', level3: 'am_glow', boss: 'am_deep', finale: 'am_dawn', gameover: 'am_drift' } },
   display: { glow: true, afterglow: 0.7, anatomyLabels: true, crt: true },
 };
 const cloneJ = (o) => JSON.parse(JSON.stringify(o));
@@ -56,6 +59,8 @@ function mergeCfg(def, val, path, probs) {
   return val;
 }
 const TRACK_IDS = [];   /* filled by 25_audio.js (ids of the music library) */
+const SOUNDTRACKS = ['classic', 'epic', 'ambient'];
+const soundtrackTracks = () => RC.music[{ classic: 'tracks', epic: 'tracksEpic', ambient: 'tracksAmbient' }[CFG.sound] || 'tracks'];
 function resolveConfig(cfg) {
   const probs = [], D = CONFIG_DEFAULTS;
   if (!cfg || typeof cfg !== 'object') { probs.push('CONFIG is missing or not a block - using all defaults'); cfg = {}; }
@@ -103,7 +108,8 @@ function resolveConfig(cfg) {
     const up = rc.buttons.map(b => b.label.slice(0, 1).toUpperCase()).join('') + 'B'; ic.press = up.toUpperCase(); ic.release = up.toLowerCase();
   }
   fix('music.volume', num(0, 1), 'must be between 0 and 1');
-  for (const k in D.music.tracks) { const v = rc.music.tracks[k]; if (TRACK_IDS.length && v !== 'none' && !TRACK_IDS.includes(v)) { probs.push('music.tracks.' + k + ": unknown tune '" + v + "' - using the default"); rc.music.tracks[k] = D.music.tracks[k]; } }
+  for (const set of ['tracks', 'tracksEpic', 'tracksAmbient']) for (const k in D.music[set]) { const v = rc.music[set][k]; if (TRACK_IDS.length && v !== 'none' && !TRACK_IDS.includes(v)) { probs.push('music.' + set + '.' + k + ": unknown tune '" + v + "' - using the default"); rc.music[set][k] = D.music[set][k]; } }
+  if (!SOUNDTRACKS.includes(rc.music.soundtrack)) { probs.push("music.soundtrack: must be 'classic', 'epic' or 'ambient' - using the default"); rc.music.soundtrack = D.music.soundtrack; }
   fix('display.afterglow', num(0, 0.9), 'must be between 0 and 0.9');
   /* strings: { key: {it,en} } */
   rc.strings = {}; const S = cfg.strings;
@@ -123,7 +129,7 @@ const GOALX = g => Math.max(1, Math.round(g * TIMING.goal));          // spike g
 /* ---- buttons: everything that renders or reads a synapse button uses these tables ---- */
 let INPUT_READY = false;
 let BTN = [], BCOL = [], BLAB = [], BNAME = [], NB = 0, HW = {}, DEFAULT_KEYS = {};
-const CFG = { lang: 'it', diff: 1, vol: 0.8, music: true, crt: true, glow: 1, sec: 'r', debug: false, keys: {} };
+const CFG = { lang: 'it', diff: 1, vol: 0.8, music: true, sound: 'epic', crt: true, glow: 1, sec: 'r', debug: false, keys: {} };
 const CFG_DEFAULTS = {};
 function applyButtons(list) {
   BTN = list.map((_, i) => 'S' + (i + 1)); BCOL = list.map(b => b.color); BLAB = list.map(b => b.label); BNAME = list.map(b => b.name); NB = list.length;
@@ -136,7 +142,7 @@ function applyButtons(list) {
 }
 /* saved preferences: only values that differ from the CONFIG default are stored, together with the default
    they were chosen against, so editing a default in CONFIG is never silently overridden by an old choice. */
-Object.assign(CFG_DEFAULTS, { lang: RC.language, diff: 1, vol: 0.8, music: RC.music.enabled, crt: RC.display.crt, glow: RC.display.glow ? 1 : 0, sec: 'r' });
+Object.assign(CFG_DEFAULTS, { lang: RC.language, diff: 1, vol: 0.8, music: RC.music.enabled, sound: RC.music.soundtrack, crt: RC.display.crt, glow: RC.display.glow ? 1 : 0, sec: 'r' });
 function lsGet(k, def) { try { const v = localStorage.getItem(STORE + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } }
 function lsSet(k, v) { try { localStorage.setItem(STORE + k, JSON.stringify(v)); } catch (e) {} }
 function prefsFrom(saved, defaults) {      /* a saved value only counts if the CONFIG default it was chosen against is unchanged */

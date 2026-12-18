@@ -160,21 +160,31 @@ const CONFIG = {
      5. MUSIC / MUSICA
        enabled : false = silence (sound effects stay)
        volume  : 0 to 1, loudness of the music relative to the effects
-       tracks  : which tune plays on which screen. Available tune ids:
+       soundtrack : which set of tunes plays: 'classic' (the first set, famous melodies), 'epic'
+                    (more dramatic, written for this game) or 'ambient' (calm background, written for this game).
+                    Visitors can change it in the level menu (S3 / S4); the settings (F1) have it too.
+       tracks        : the 'classic' set - which tune plays on which screen
+       tracksEpic    : the 'epic' set     tracksAmbient : the 'ambient' set
+       Available tune ids:
           'korobeiniki'  Korobeiniki, Russian folk song (19th c.)             A minor, cheerful
           'mountainking' Grieg, In the Hall of the Mountain King (1875)       B minor, accelerating
           'cancan'       Offenbach, Galop infernal (1858)                     fast galop
           'toccata'      Bach, Toccata in D minor BWV 565 (opening)           dramatic
           'original1' ... 'original6'  tunes written for this game
+          'ep_title' 'ep_pulse' 'ep_climb' 'ep_circuit' 'ep_boss' 'ep_finale' 'ep_end'   epic set, written for this game
+          'am_drift' 'am_glow' 'am_deep' 'am_dawn'                                          ambient set, written for this game
           'none'         no music on that screen
        attract = title, how-to, high-score entry;  level1, level2, level3, boss, finale = those levels;
        gameover = game-over screen (starts after the jingle).
-       All the melodies are public domain; the arrangements are new.
+       The classic melodies are public domain, with new arrangements; all other tunes are original.
      --------------------------------------------------------------------------------------------- */
   music: {
     enabled: true,
     volume: 0.6,
+    soundtrack: 'epic',
     tracks: { attract: 'korobeiniki', level1: 'original1', level2: 'mountainking', level3: 'original2', boss: 'toccata', finale: 'cancan', gameover: 'original3' },
+    tracksEpic: { attract: 'ep_title', level1: 'ep_pulse', level2: 'ep_climb', level3: 'ep_circuit', boss: 'ep_boss', finale: 'ep_finale', gameover: 'ep_end' },
+    tracksAmbient: { attract: 'am_drift', level1: 'am_glow', level2: 'am_deep', level3: 'am_glow', boss: 'am_deep', finale: 'am_dawn', gameover: 'am_drift' },
   },
 
   /* ---------------------------------------------------------------------------------------------
@@ -561,6 +571,25 @@ const CONFIG = {
                    en: 'ORIGINAL TUNE 5' },
     trk_original6: { it: 'MELODIA ORIGINALE 6',
                    en: 'ORIGINAL TUNE 6' },
+    trk_ep_title: { it: 'SOGLIA', en: 'THRESHOLD' },
+    trk_ep_pulse: { it: 'IMPULSO', en: 'IMPULSE' },
+    trk_ep_climb: { it: 'ALBERO DENDRITICO', en: 'DENDRITIC TREE' },
+    trk_ep_circuit: { it: 'SEQUENZA', en: 'SEQUENCE' },
+    trk_ep_boss: { it: 'INTERNEURONE', en: 'INTERNEURON' },
+    trk_ep_finale: { it: 'MEMORIA', en: 'MEMORY' },
+    trk_ep_end: { it: 'SILENZIO', en: 'SILENCE' },
+    trk_am_drift: { it: 'MARE DI IONI', en: 'SEA OF IONS' },
+    trk_am_glow: { it: 'SINAPSI LONTANE', en: 'DISTANT SYNAPSES' },
+    trk_am_deep: { it: 'STRATO 5', en: 'LAYER 5' },
+    trk_am_dawn: { it: 'PLASTICITÀ', en: 'PLASTICITY' },
+
+    /* ---- SOUNDTRACK NAMES (level menu and settings) / nomi delle colonne sonore ---- */
+    snd_off: { it: 'SPENTA', en: 'OFF' },
+    snd_classic: { it: 'CLASSICA', en: 'CLASSIC' },
+    snd_epic: { it: 'EPICA', en: 'EPIC' },
+    snd_ambient: { it: 'SOTTOFONDO', en: 'AMBIENT' },
+    menu_music: { it: 'S3 / S4 = MUSICA: {0}',
+                en: 'S3 / S4 = MUSIC: {0}' },
 
   },
 

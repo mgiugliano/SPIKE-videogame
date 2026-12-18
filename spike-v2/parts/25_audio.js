@@ -1,7 +1,7 @@
 /* ===================================================================
    AUDIO  -  Web Audio synth (2 pulse voices, triangle bass, noise),
    look-ahead step sequencer, music library (public-domain melodies in new
-   chiptune arrangements + original tunes), jingles and SFX.
+   chiptune arrangements + original tunes; three selectable soundtracks), jingles and SFX.
    =================================================================== */
 const NOTE_SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 function midiOf(name) {
@@ -152,6 +152,128 @@ const TRACKS = {
     drums: [].concat(Array(4).fill('................'), ['K...............', 'K...............', 'K...K...........', 'K...S...K.S.S.SS'], Array(4).fill('................'), ['K...h...K...h...', 'K...h...K...h...', 'K...h...K...h...', 'KkhkSsSsK...S...']),
   },
 };
+
+/* ---- SOUNDTRACKS "EPICA" and "SOTTOFONDO": tunes written for this game (2026-12) ----------------------
+   helpers: PG('D2m Bb1 F2 C2') = chord list (root + quality: m M 7 m7 d s, none = M);
+            bassLine(prog, pattern) = bass part from the chords, one 16-char pattern per bar (or a list, cycled):
+            r root  o octave  5 fifth  3 third  - hold the previous note  . rest
+   extra track options: pump (melody ducks on every kick, modern "side-chain" feel), echo (0..0.5 feedback echo),
+   gain (loudness of the melodic voices), arpOct (octave of the arpeggio, default 1); drum 'X' = kick + snare + hat */
+const PG = (str) => str.trim().split(/\s+/).map(t => { const m = /^([A-G][#b]?\d)(.*)$/.exec(t); return [m[1], m[2] || 'M']; });
+function bassLine(prog, pat) {
+  const out = [];
+  prog.forEach((c, bar) => {
+    const p = Array.isArray(pat) ? pat[bar % pat.length] : pat, root = midiOf(c[0]), tones = CHORDQ[c[1]].map(x => root + x);
+    for (let i = 0; i < 16; i++) {
+      const ch = p[i];
+      if (ch === '.' || (ch === '-' && i === 0)) { out.push('r:1'); continue; }
+      if (ch === '-') continue;
+      let len = 1; while (i + len < 16 && p[i + len] === '-') len++;
+      const m = ch === 'o' ? root + 12 : ch === '5' ? root + 7 : ch === '3' ? tones[1] : root;
+      out.push(nameOf(m) + ':' + len);
+    }
+  });
+  return out.join(' ');
+}
+const rep = (x, n) => Array(n).fill(x);
+const fillEvery = (pat, fill, n, every) => Array.from({ length: n }, (_, i) => (i + 1) % every === 0 ? fill : pat);
+
+/* EPICA 1 - title: D minor, driving */
+const ET_P = PG('D2m Bb1 F2 C2 D2m Bb1 F2 C2 D2m Bb1 F2 C2 D2m Bb1 G2m A27');
+const ET_A = 'A4:4 D5:4 E5:2 F5:6  G5:4 F5:2 E5:2 D5:8  C5:4 F5:4 G5:2 A5:6  G5:2 F5:2 E5:4 C5:8';
+const ET_B = 'A5:4 D6:4 C6:2 A5:6  Bb5:4 A5:2 G5:2 F5:8  G5:2 A5:2 Bb5:4 D6:4 C6:2 Bb5:2  A5:6 C#6:2 E6:8';
+const ET_H = 'F4:4 A4:4 C5:2 D5:6  D5:4 D5:2 C5:2 Bb4:8  A4:4 C5:4 E5:2 F5:6  E5:2 D5:2 C5:4 G4:8';
+/* EPICA 2 - level 1: E minor, syncopated */
+const EP_P = PG('E2m C2 G2 D2 E2m C2 A2m B27 E2m C2 G2 D2 E2m C2 A2m B27');
+const EP_A = 'E5:3 G5:3 B5:2 A5:4 G5:4  E5:3 G5:3 C6:2 B5:4 G5:4  D5:3 G5:3 B5:2 D6:4 B5:4  A5:6 F#5:2 D5:8  E5:3 G5:3 B5:2 E6:4 D6:4  C6:3 B5:3 G5:2 E5:8  A5:3 C6:3 E6:2 D6:4 C6:4  B5:8 D#6:4 F#6:4';
+const EP_B = 'B5:8 G5:8  C6:8 E6:8  D6:8 B5:4 G5:4  A5:12 F#5:4  G5:4 B5:4 E6:8  E6:4 D6:4 C6:8  C6:4 B5:4 A5:4 C6:4  B5:4 A5:4 F#5:4 D#5:4';
+/* EPICA 3 - level 2: A minor, slow build then climb */
+const EC_P = PG('A2m A2m F2 F2 G2 G2 E27 E27 A2m A2m F2 F2 G2 G2 E27 E27');
+const EC_A = 'E5:16  E5:8 D5:4 C5:4  C5:16  C5:8 D5:4 E5:4  D5:16  D5:8 E5:4 F5:4  E5:16  G#5:8 B5:8';
+const EC_B = 'A5:2 B5:2 C6:4 B5:2 A5:2 E5:4  A5:2 B5:2 C6:4 E6:4 D6:4  C6:2 D6:2 C6:4 A5:4 F5:4  A5:4 C6:4 F6:8  D6:2 E6:2 D6:4 B5:4 G5:4  B5:4 D6:4 G6:8  E6:4 D6:2 C6:2 B5:4 G#5:4  B5:4 G#5:4 E5:8';
+/* EPICA 4 - level 3: C minor, call and answer */
+const EQ_P = PG('C3m Ab2 Eb3 Bb2 C3m Ab2 F2m G27 C3m Ab2 Eb3 Bb2 C3m Ab2 F2m G27');
+const EQ_A = 'G5:2 Eb5:2 C5:2 Eb5:2 G5:4 r:4  Ab5:2 Eb5:2 C5:2 Eb5:2 Ab5:4 r:4  Bb5:2 G5:2 Eb5:2 G5:2 Bb5:4 r:4  D6:4 C6:4 Bb5:8  G5:2 Eb5:2 C5:2 Eb5:2 G5:4 C6:4  Eb6:4 C6:4 Ab5:8  F5:2 Ab5:2 C6:2 F6:2 Eb6:4 C6:4  B5:8 D6:4 G5:4';
+/* EPICA 5 - boss: D minor / E flat, galloping */
+const EB_P = PG('D2m Eb2 D2m Eb2 D2m Eb2 D2m Eb2 Bb1 C2 D2m D2m Bb1 C2 A17 A17');
+const EB_A = 'D5:2 F5:2 A5:4 G5:2 F5:2 E5:4  Eb5:2 G5:2 Bb5:4 C6:2 Bb5:2 G5:4  A5:2 D6:2 F6:4 E6:2 D6:2 A5:4  G5:2 Bb5:2 Eb6:4 D6:4 Bb5:4';
+const EB_B = 'F6:8 D6:4 Bb5:4  G6:8 E6:4 C6:4  F6:4 E6:4 D6:4 A5:4  D6:16  Bb5:4 D6:4 F6:8  C6:4 E6:4 G6:8  A6:8 G6:4 E6:4  C#6:4 E6:4 A5:8';
+/* EPICA 6 - finale: G minor rising to B flat, triumphant */
+const EF_P = PG('G2m Eb2 Bb2 F2 G2m Eb2 C2m D27 Eb2 F2 Bb2 G2m Eb2 F2 D2 D2');
+const EF_L = 'D5:4 G5:4 A5:2 Bb5:6  Bb5:4 A5:2 G5:2 Eb5:8  F5:4 Bb5:4 C6:2 D6:6  C6:4 A5:4 F5:8  G5:4 Bb5:4 D6:4 G6:4  G6:4 F6:2 Eb6:2 Bb5:8  C6:4 Eb6:4 G6:4 F6:2 Eb6:2  D6:8 F#5:8  ' +
+  'G5:2 Bb5:2 Eb6:4 D6:4 Bb5:4  A5:2 C6:2 F6:4 Eb6:4 C6:4  D6:2 F6:2 Bb6:4 A6:4 F6:4  G6:8 D6:8  Eb6:4 D6:4 C6:4 Bb5:4  C6:4 Bb5:4 A5:4 F5:4  F#5:8 A5:8  D6:16';
+/* EPICA 7 - game over: A minor, slow */
+const EE_P = PG('A2m F2 C3 G2 A2m F2 D2m E2');
+/* SOTTOFONDO: calm, sparse, with echo */
+const AD_P = PG('F2 C2 D2m Bb1 F2 C2 D2m Bb1 F2 C2 D2m Bb1 F2 C2 D2m Bb1');
+const AG_P = PG('E2m7 C2 G2 D2 E2m7 C2 A2m7 B27 E2m7 C2 G2 D2 E2m7 C2 A2m7 B27');
+const AP_P = PG('C3m Ab2 F2m G2 C3m Ab2 F2m G2 C3m Ab2 F2m G2 C3m Ab2 F2m G2');
+const AW_P = PG('G2 D2 E2m C2 G2 D2 E2m C2 G2 D2 E2m C2 G2 D2 E2m C2');
+const AMB = { duty: 0.5, arpDuty: 0.5, harmDuty: 0.5, arpOct: 2, echo: 0.3, gain: 0.75 };
+
+Object.assign(TRACKS, {
+  ep_title: {
+    bpm: 112, bars: 16, duty: 0.25, arpDuty: 0.125, harmDuty: 0.25, arpOct: 2, pump: true,
+    prog: ET_P, lead: cat(rest(4), ET_A, ET_A, ET_B), harm: cat(rest(8), ET_H, 'F5:16 D5:16 D5:16 C#5:16'),
+    bass: bassLine(ET_P, 'r-o-r-o-r-o-r-o-'), arp: '0121012101210121',
+    drums: [].concat(rep('K...K...K...K...', 3), ['K...K...K.k.KkSS'], fillEvery('K.h.X.h.K.h.X.h.', 'K.h.X.h.K.hkXsSS', 11, 4), ['K.h.X.h.KkSsXsSS']),
+  },
+  ep_pulse: {
+    bpm: 120, bars: 16, duty: 0.25, arpDuty: 0.125, harmDuty: 0.5, arpOct: 2, pump: true,
+    prog: EP_P, lead: cat(EP_A, EP_B), harm: cat(rest(8), 'G4:16 G4:16 G4:16 F#4:16 G4:16 G4:16 E4:16 D#4:16'),
+    bass: bassLine(EP_P, 'r-r-o-r-r-r-o-5-'), arp: rep('0.1.2.1.0.1.2.1.', 8).concat(rep('0121012101210121', 8)),
+    drums: [].concat(rep('K.h.X.h.K.h.X.h.', 7), ['K.h.X.h.K.hkXsSS'], rep('K.hhX.hhK.hhX.hh', 7), ['K.hhX.hhKkSsXsSS']),
+  },
+  ep_climb: {
+    bpm: 126, bars: 16, duty: 0.125, arpDuty: 0.25, arpOct: 2, pump: true,
+    prog: EC_P, lead: cat(EC_A, EC_B), bass: bassLine(EC_P, 'r-r-o-r-r-r-o-r-'), arp: '0.1.2.1.3.1.2.1.',
+    drums: [].concat(rep('K...h...K...h...', 7), ['K...h...K.k.SsSS'], rep('K.h.X.h.K.hkX.h.', 7), ['K.hkX.hkKkSsXsSS']),
+  },
+  ep_circuit: {
+    bpm: 116, bars: 16, duty: 0.25, arpDuty: 0.125, harmDuty: 0.5, arpOct: 1, pump: true,
+    prog: EQ_P, lead: cat(EQ_A, EQ_A), harm: cat(rest(8), 'Eb5:16 C5:16 G4:16 F4:16 Eb5:16 C5:16 Ab4:16 G4:8 B4:8'),
+    bass: bassLine(EQ_P, 'r--r--r-o-r-5-r-'), arp: '0120120120120121',
+    drums: [].concat(rep('K..hS.h.K.hhS..h', 7), ['K..hS.h.K.hhSsSS'], rep('K.hhX.hhK.hhX.hh', 7), ['K.hhX.hhKkSsXsSS']),
+  },
+  ep_boss: {
+    bpm: 148, bars: 16, duty: 0.125, arpDuty: 0.25, harmDuty: 0.25, arpOct: 2, pump: true,
+    prog: EB_P, lead: cat(rest(4), EB_A, EB_B), harm: cat('D5:16 Eb5:16 D5:16 Eb5:8 F5:8', rest(4), trNotes(EB_B, -12)),
+    bass: bassLine(EB_P, 'r-rrr-rrr-rrr-rr'), arp: '0.1.2.1.0.1.2.1.',
+    drums: [].concat(rep('K...K...K...K...', 3), ['K...K...K.k.SsSS'], fillEvery('K.hkX.hkK.hkX.hk', 'K.hkX.hkKkSsXsSS', 11, 4), ['KkhkXsSsKkSsSsSS']),
+  },
+  ep_finale: {
+    bpm: 132, bars: 16, duty: 0.25, arpDuty: 0.125, harmDuty: 0.5, arpOct: 2, pump: true,
+    prog: EF_P, lead: EF_L, harm: cat(rest(8), 'Bb4:16 C5:16 D5:16 Bb4:16 G4:16 A4:16 A4:16 F#4:16'),
+    bass: bassLine(EF_P, 'r-o-r-o-r-o-r-o-'), arp: '0121012101210121',
+    drums: [].concat(rep('K.h.S.h.K.h.S.h.', 4), fillEvery('K.h.X.h.K.hkX.h.', 'K.h.X.h.K.hkXsSS', 11, 4), ['KkhkXsSsKkSsSsSS']),
+  },
+  ep_end: {
+    bpm: 88, bars: 8, duty: 0.5, arpDuty: 0.25, arpOct: 1,
+    prog: EE_P, lead: 'E5:8 C5:4 A4:4  F5:8 E5:4 C5:4  G5:8 E5:4 C5:4  D5:12 r:4  E5:8 A5:4 G5:4  F5:8 E5:4 D5:4  D5:4 E5:4 F5:4 A5:4  G#5:12 r:4',
+    bass: bassLine(EE_P, 'r-------5-------'), arp: '0...1...2...1...', drums: 'K.......S.......',
+  },
+  am_drift: Object.assign({}, AMB, {
+    bpm: 84, bars: 16, prog: AD_P,
+    lead: cat(rest(4), 'A5:12 G5:4  E5:16  F5:8 A5:8  D6:12 C6:4  A5:8 C6:8  G5:16  A5:4 F5:4 D5:8  F5:16  C6:12 D6:4  E6:8 C6:8  D6:8 A5:8  Bb5:8 D6:8'),
+    bass: bassLine(AD_P, 'r-------o-------'), arp: '0123210301232103', drums: 'k.....h.k...h...',
+  }),
+  am_glow: Object.assign({}, AMB, {
+    bpm: 96, bars: 16, prog: AG_P,
+    lead: 'r:32 B5:4 r:4 D6:4 r:4  A5:8 F#5:8  G5:4 r:4 B5:4 r:4  E6:8 D6:8  C6:4 B5:4 A5:8  F#5:16  E5:4 G5:4 B5:8  C6:8 B5:4 G5:4  D6:16  F#6:8 E6:4 D6:4  B5:16  G5:8 E5:8  A5:8 C6:8  B5:16',
+    bass: bassLine(AG_P, 'r-------r---5---'), arp: '0.1.2.3.2.1.2.1.', drums: 'k.....h.k.h.....',
+  }),
+  am_deep: Object.assign({}, AMB, {
+    bpm: 100, bars: 16, prog: AP_P,
+    lead: cat(rest(4), 'G4:8 C5:8  Eb5:12 C5:4  F5:8 Ab5:8  G5:8 B4:8  C5:4 Eb5:4 G5:8  Ab5:8 G5:4 Eb5:4  F5:4 Ab5:4 C6:8  B5:8 D6:8  Eb6:16  C6:16  Ab5:8 F5:8  G5:8 D5:4 B4:4'),
+    bass: bassLine(AP_P, 'r---r---r---5---'), arp: '0.2.1.2.0.2.1.2.', drums: 'k.......k..h....',
+  }),
+  am_dawn: Object.assign({}, AMB, {
+    bpm: 104, bars: 16, prog: AW_P,
+    lead: cat(rest(4), 'B5:8 D6:8  A5:8 F#5:8  G5:4 B5:4 E6:8  E6:8 D6:4 C6:4  B5:4 G5:4 D6:8  F#6:8 E6:4 D6:4  E6:4 B5:4 G5:8  C6:8 E6:8  D6:16  A6:8 F#6:8  G6:8 E6:8  E6:8 D6:8'),
+    bass: bassLine(AW_P, 'r---o---r---o---'), arp: '0121012101210121', drums: 'k...h.h.k.h.h...',
+  }),
+});
+
 /* keep the original tunes selectable under their ids; legacy format = 8 bars: prog + templates + 8 lead tokens per bar */
 const TUNES = Object.assign({}, SONGS, TRACKS);
 TRACK_IDS.push.apply(TRACK_IDS, Object.keys(TUNES));
@@ -180,6 +302,12 @@ const AUD = {
       const c = this.ctx = new AC();
       this.master = c.createGain(); this.master.gain.value = CFG.vol; this.master.connect(c.destination);
       this.musicG = c.createGain(); this.musicG.gain.value = this.musicBase(); this.musicG.connect(this.master);
+      /* melodic voices go through melG (ducked on kicks when a tune has pump) and an optional feedback echo */
+      this.melG = c.createGain(); this.melG.connect(this.musicG);
+      this.echoIn = c.createGain(); this.echoIn.gain.value = 0; this.melG.connect(this.echoIn);
+      this.dly = c.createDelay(1.0); this.dly.delayTime.value = 0.36; this.fb = c.createGain(); this.fb.gain.value = 0.35;
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+      this.echoIn.connect(this.dly); this.dly.connect(lp); lp.connect(this.fb); this.fb.connect(this.dly); lp.connect(this.musicG);
       this.sfxG = c.createGain(); this.sfxG.gain.value = 0.9; this.sfxG.connect(this.master);
       const len = c.sampleRate; this.noiseBuf = c.createBuffer(1, len, c.sampleRate);
       const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
@@ -240,17 +368,17 @@ const AUD = {
       const b0 = bar * 16, dr = per(d.drums || '................', bar), ap = d.arp ? per(d.arp, bar) : '';
       for (let i = 0; i < 16; i++) {
         const ch = dr[i];
-        if ('kK'.includes(ch)) ev[b0 + i].push({ v: 'kick' });
-        if ('sS'.includes(ch)) ev[b0 + i].push({ v: 'snare' });
-        if ('hKS'.includes(ch)) ev[b0 + i].push({ v: 'hat' });
+        if ('kKX'.includes(ch)) ev[b0 + i].push({ v: 'kick' });
+        if ('sSX'.includes(ch)) ev[b0 + i].push({ v: 'snare' });
+        if ('hKSX'.includes(ch)) ev[b0 + i].push({ v: 'hat' });
         if (ch === 'o') ev[b0 + i].push({ v: 'ohat' });
         if (ap && ap[i] !== '.' && d.prog) {
           const root = midiOf(d.prog[bar][0]), tones = CHORDQ[d.prog[bar][1]].map(x => root + x), idx = +ap[i];
-          ev[b0 + i].push({ v: 'arp', m: tones[idx % tones.length] + 12 + 12 * Math.floor(idx / tones.length), d: 1.2, vol: 0.075 });
+          ev[b0 + i].push({ v: 'arp', m: tones[idx % tones.length] + 12 * (d.arpOct || 1) + 12 * Math.floor(idx / tones.length), d: 1.2, vol: 0.075 });
         }
       }
     }
-    return (this.built[name] = { name, bpm: d.bpm, accel: d.accel || null, len, duty: d.duty, arpDuty: d.arpDuty, harmDuty: d.harmDuty || 0.5, ev });
+    return (this.built[name] = { name, bpm: d.bpm, accel: d.accel || null, len, duty: d.duty, arpDuty: d.arpDuty, harmDuty: d.harmDuty || 0.5, pump: !!d.pump, echo: d.echo || 0, gain: d.gain || 1, ev });
   },
   buildLegacy(name, d) {
     const ev = []; for (let i = 0; i < 128; i++) ev.push([]);
@@ -289,16 +417,22 @@ const AUD = {
     if (!this.ok) return;
     if (this.songName === name && this.song) return;
     this.song = this.build(name); this.songName = name; this.loop = loop !== false;
+    const t0 = this.ctx.currentTime, sd = 60 / this.song.bpm / 4;
+    this.melG.gain.cancelScheduledValues(t0); this.melG.gain.setValueAtTime(1, t0);
+    this.echoIn.gain.setValueAtTime(this.song.echo || 0, t0); this.dly.delayTime.setValueAtTime(Math.min(0.9, sd * 3), t0);
     this.step = 0; this.nextT = this.ctx.currentTime + 0.06;
   },
   /* play the tune configured for a screen role (CONFIG.music.tracks); announce = show the music title card */
   playRole(role, announce) {
-    const id = RC.music.tracks[role];
+    this.role = role;
+    const id = soundtrackTracks()[role];
     if (!id || id === 'none' || !TUNES[id]) { this.stop(); return; }
     if (announce) this.card = { id, t: 0 };
     this.play(id, true);
   },
   stop() { this.song = null; this.songName = null; this.wantSong = null; },
+  /* after the soundtrack was changed: play the new set's tune for the current screen */
+  refreshRole() { if (this.role && this.songName) this.playRole(this.role); },
   stepDur(s, step) { const b = s.accel ? s.accel[0] + (s.accel[1] - s.accel[0]) * step / s.len : s.bpm; return 60 / b / 4; },
   tick() {
     if (!this.ok || !this.song || this.ctx.state !== 'running') return;
@@ -312,13 +446,15 @@ const AUD = {
     }
   },
   fire(s, e, t, sd) {
-    const dur = (e.d || 1) * sd, M = this.musicG;
+    const dur = (e.d || 1) * sd, M = this.musicG, G = this.melG, g = s.gain || 1;
     switch (e.v) {
-      case 'lead': this.pulse(t, mtof(e.m), dur, e.vol * 0.8, s.duty, M); this.osc('sawtooth', t, mtof(e.m) * 1.004, dur, e.vol * 0.22, M); break;
-      case 'harm': this.pulse(t, mtof(e.m), dur, e.vol, s.harmDuty, M); break;
-      case 'arp': this.osc('sawtooth', t, mtof(e.m), dur * 0.8, e.vol * 0.7, M); this.pulse(t, mtof(e.m), dur * 0.8, e.vol * 0.5, s.arpDuty, M); break;
+      case 'lead': this.pulse(t, mtof(e.m), dur, e.vol * 0.8 * g, s.duty, G); this.osc('sawtooth', t, mtof(e.m) * 1.004, dur, e.vol * 0.22 * g, G); break;
+      case 'harm': this.pulse(t, mtof(e.m), dur, e.vol * g, s.harmDuty, G); break;
+      case 'arp': this.osc('sawtooth', t, mtof(e.m), dur * 0.8, e.vol * 0.7 * g, G); this.pulse(t, mtof(e.m), dur * 0.8, e.vol * 0.5 * g, s.arpDuty, G); break;
       case 'tri': this.osc('triangle', t, mtof(e.m), dur, e.vol, M); break;
-      case 'kick': this.osc('sine', t, 150, 0.14, 0.5, M, 42); break;
+      case 'kick': this.osc('sine', t, 150, 0.14, 0.5 * (s.gain < 1 ? 0.6 : 1), M, 42);
+        if (s.pump) { const p = G.gain; p.cancelScheduledValues(t); p.setValueAtTime(0.4, t + 0.005); p.linearRampToValueAtTime(1, t + Math.min(0.22, sd * 3.2)); }
+        break;
       case 'snare': this.noise(t, 0.11, 0.26, 'bandpass', 2000, 0.8, M); this.osc('triangle', t, 220, 0.07, 0.16, M, 120); break;
       case 'hat': this.noise(t, 0.035, 0.09, 'highpass', 8000, 0.7, M); break;
       case 'ohat': this.noise(t, 0.16, 0.08, 'highpass', 7000, 0.7, M); break;
