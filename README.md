@@ -5,7 +5,7 @@ Experimenta, Festa di Scienza e Filosofia, Foligno 2027. Players press four colo
 "synapse" buttons and watch what the neuron does. Both games are single HTML files
 with no dependencies: open `index.html` in Chrome, Edge, Firefox or Safari and play.
 
-**Play online:** https://mgiugliano.github.io/SPIKE-videogame/ (GitHub Pages serves the
+**Play online:** https://blog.giugliano.info/SPIKE-videogame/ (GitHub Pages serves the
 latest version of `main`, so every push is playable there a minute or two later).
 
 ![SPIKE! VECTOR title screen](spike-v2/screenshots/01_attract_title_1920_en.png)
