@@ -8,6 +8,8 @@ with no dependencies: open `index.html` in Chrome, Edge, Firefox or Safari and p
 **Play online:** https://blog.giugliano.info/SPIKE-videogame/ (GitHub Pages serves the
 latest version of `main`, so every push is playable there a minute or two later).
 
+![SPIKE! installation at the festival stand (render)](docs/installation/spike_installation_wide.jpg)
+
 ![SPIKE! VECTOR title screen](spike-v2/screenshots/01_attract_title_1920_en.png)
 
 ## Versions
@@ -57,8 +59,12 @@ run the built-in self tests.
 - `MANUAL.md`: the pedagogical guide for the presenter at the stand, one section per
   level, with the science, what to point at, and sentences to say in Italian.
 - `figures/`: the five figures of the guide, simulated with the game's own model.
+- `installation/`: renders of the planned festival stand (roll-up banner, screen and
+  button console).
 
 ## Hardware
+
+![The button console: four lit synapse buttons, START and the Pico controller (render)](docs/installation/spike_installation_dash_closeup.jpg)
 
 Any USB keyboard or gamepad works. For the festival cabinet, see the Pico firmware above:
 five arcade buttons with lamps, wired to GP2 to GP6 (buttons) and GP10 to GP14 (lamps).
