@@ -144,6 +144,8 @@ function prefsFrom(saved, defaults) {      /* a saved value only counts if the C
 }
 Object.assign(CFG, CFG_DEFAULTS);
 if (!RC.ignoreSavedSettings) Object.assign(CFG, prefsFrom(lsGet('prefs', {}), CFG_DEFAULTS));
+/* language from the address: index.html?lang=it or ?lang=en (used by the online landing page); not saved */
+(function () { const m = /[?&]lang=(it|en)\b/.exec(typeof location !== 'undefined' ? location.search : ''); if (m) CFG.lang = m[1]; })();
 function saveCfg() {
   if (RC.ignoreSavedSettings) return;
   const o = {}; for (const k in CFG_DEFAULTS) if (CFG[k] !== CFG_DEFAULTS[k]) o[k] = { v: CFG[k], base: CFG_DEFAULTS[k] };

@@ -29,6 +29,8 @@ function lsSet(k, v) { try { localStorage.setItem(STORE + k, JSON.stringify(v));
 const DEFAULT_KEYS = { S1: ['KeyZ'], S2: ['KeyX'], S3: ['KeyC'], S4: ['KeyV'], START: ['KeyB', 'Space', 'Enter'] };
 const CFG = Object.assign({ lang: 'it', diff: 1, vol: 0.8, music: true, crt: true }, lsGet('settings', {}));
 CFG.debug = false;
+/* language from the address: index.html?lang=it or ?lang=en (used by the online landing page); not saved */
+(function () { const m = /[?&]lang=(it|en)\b/.exec(location.search); if (m) CFG.lang = m[1]; })();
 CFG.keys = Object.assign({}, DEFAULT_KEYS, lsGet('keys', {}));
 function saveCfg() { lsSet('settings', { lang: CFG.lang, diff: CFG.diff, vol: CFG.vol, music: CFG.music, crt: CFG.crt }); lsSet('keys', CFG.keys); }
 

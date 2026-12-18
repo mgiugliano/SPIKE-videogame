@@ -7,6 +7,10 @@ with no dependencies: open `index.html` in Chrome, Edge, Firefox or Safari and p
 
 **Play online:** https://blog.giugliano.info/SPIKE-videogame/ (GitHub Pages serves the
 latest version of `main`, so every push is playable there a minute or two later).
+The landing page lets you pick Italian or English for each version. Without the landing page,
+add `?lang=it` or `?lang=en` to a game's address, for example `spike-v2/?lang=en`.
+
+**Guide for the presenter:** [Italiano](docs/MANUAL_IT.md) · [English](docs/MANUAL_EN.md)
 
 ![SPIKE! installation at the festival stand (render)](docs/installation/spike_installation_wide.jpg)
 
@@ -56,8 +60,9 @@ run the built-in self tests.
 - `screenshots/`: images of v2 at 1920×1080.
 
 `docs/`
-- `MANUAL.md`: the pedagogical guide for the presenter at the stand, one section per
-  level, with the science, what to point at, and sentences to say in Italian.
+- `MANUAL_IT.md` (Italiano) and `MANUAL_EN.md` (English): the teaching guide for the
+  presenter at the stand, one section per level, with the science, what to point at,
+  and sentences to say to visitors.
 - `figures/`: the five figures of the guide, simulated with the game's own model.
 - `installation/`: renders of the planned festival stand (roll-up banner, screen and
   button console).
